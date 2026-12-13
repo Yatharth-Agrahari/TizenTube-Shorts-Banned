@@ -27,20 +27,20 @@ jobs:
         run: |
           npm install
           npm run build
-
       - name: Locate and verify dist/userScript.js
         run: |
           if [ -f mods/dist/userScript.js ] && [ ! -f dist/userScript.js ]; then
             mkdir -p dist
             cp mods/dist/userScript.js dist/userScript.js
           fi
-          test -f dist/userScript.js
-          grep -q "YouTube Shorts are disabled on this device" dist/userScript.js
-
+          cp dist/userScript.js usr.js
+          test -f usr.js
+          grep -q "YouTube Shorts are disabled on this device" usr.js
+  
       - name: Commit built userScript.js
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist/userScript.js
+          git add -f dist/userScript.js usr.js
           git diff --cached --quiet || git commit -m "chore: build custom userScript.js"
           git push

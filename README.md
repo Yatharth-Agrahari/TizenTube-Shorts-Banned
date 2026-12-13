@@ -1,3 +1,4 @@
+Look okay don't use this repo i didn't know TizenTube Cobalt already had sufficient Shorts blocking features so i massively overengineered this one but if you want a true complete block of shorts in every way possible, i guess this repo would be great for you.
 # ▶️ TizenTube
 <p align="center">
     <img width="600px" src=".github/assets/TizenTube Standalone Banner.png">

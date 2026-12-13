@@ -1,0 +1,143 @@
+name: Auto-Update TizenTube Cobalt
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Checks once a day at 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: 'Force rebuild even if version already exists'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - name: Compare upstream version with my releases
+        id: check
+        run: |
+          UPSTREAM_TAG=$(curl -fsSL \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            https://api.github.com/repos/reisxd/TizenTubeCobalt/releases/latest \
+            | jq -r '.tag_name')
+
+          echo "Upstream latest tag: $UPSTREAM_TAG"
+          echo "tag=$UPSTREAM_TAG" >> "$GITHUB_OUTPUT"
+
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/tags/${UPSTREAM_TAG}")
+
+          if [ "$STATUS" = "200" ] && [ "${{ inputs.force_build }}" != "true" ]; then
+            echo "Already built $UPSTREAM_TAG. Skipping."
+            echo "should_build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "New version detected (or forced). Proceeding to build $UPSTREAM_TAG."
+            echo "should_build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-and-release:
+    needs: check-version
+    if: needs.check-version.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore signing keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release.jks
+
+      - name: Install apktool
+        run: |
+          APKTOOL_VER=$(curl -fsSL \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            https://api.github.com/repos/iBotPeaches/Apktool/releases/latest \
+            | jq -r '.tag_name | ltrimstr("v")')
+          curl -fSL "https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VER}/apktool_${APKTOOL_VER}.jar" -o /tmp/apktool.jar
+
+      - name: Patch and sign arm64 & arm APKs
+        env:
+          TAG: ${{ needs.check-version.outputs.tag }}
+          MY_REPO: ${{ github.repository }}
+          NEW_SCRIPT_URL: https://cdn.jsdelivr.net/gh/Yatharth-Agrahari/TizenTube-Shorts-Banned@main/dist/userScript.js
+        run: |
+          mkdir -p out
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+
+          for ARCH in arm64 arm; do
+            echo "=== Processing cobalt-${ARCH}.apk (${TAG}) ==="
+            rm -rf cobalt_src cobalt.apk unsigned.apk aligned.apk
+
+            curl -fSL "https://github.com/reisxd/TizenTubeCobalt/releases/download/${TAG}/cobalt-${ARCH}.apk" -o cobalt.apk
+            java -jar /tmp/apktool.jar d -f cobalt.apk -o cobalt_src
+
+            python3 - <<'EOF'
+          import os, sys
+
+          old_script = b"https://cdn.jsdelivr.net/npm/@foxreis/tizentube/dist/userScript.js"
+          new_script = os.environ["NEW_SCRIPT_URL"].encode("utf-8")
+          old_repo = b"reisxd/TizenTubeCobalt"
+          new_repo = os.environ["MY_REPO"].encode("utf-8")
+
+          script_hits = []
+          repo_hits = []
+
+          for root, _, files in os.walk("cobalt_src"):
+              for fname in files:
+                  fpath = os.path.join(root, fname)
+                  with open(fpath, "rb") as f:
+                      data = f.read()
+
+                  changed = False
+                  if old_script in data:
+                      if fname.endswith(".so"):
+                          if len(new_script) > len(old_script):
+                              print(f"ERROR: userScript URL is in native binary {fpath} ({len(new_script)} > {len(old_script)} bytes).")
+                              sys.exit(1)
+                          padded = new_script + b"\x00" * (len(old_script) - len(new_script))
+                          data = data.replace(old_script, padded)
+                      else:
+                          data = data.replace(old_script, new_script)
+                      script_hits.append(fpath)
+                      changed = True
+
+                  if old_repo in data and not fname.endswith(".so"):
+                      data = data.replace(old_repo, new_repo)
+                      repo_hits.append(fpath)
+                      changed = True
+
+                  if changed:
+                      with open(fpath, "wb") as f:
+                          f.write(data)
+
+          if not script_hits:
+              print("ERROR: Upstream userScript.js URL not found.")
+              sys.exit(1)
+
+          print("Patched userScript URL in:", script_hits)
+          print("Patched updater repo in:", repo_hits)
+          EOF
+
+            java -jar /tmp/apktool.jar b cobalt_src -o unsigned.apk
+            "$BUILD_TOOLS/zipalign" -p -f 4 unsigned.apk aligned.apk
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks release.jks --ks-key-alias tizentube \
+              --ks-pass pass:android --key-pass pass:android \
+              --out "out/cobalt-${ARCH}.apk" aligned.apk
+            "$BUILD_TOOLS/apksigner" verify "out/cobalt-${ARCH}.apk"
+          done
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.check-version.outputs.tag }}
+          name: TizenTube Cobalt ${{ needs.check-version.outputs.tag }} (Shorts Banned)
+          body: "Auto-patched from upstream `reisxd/TizenTubeCobalt` ${{ needs.check-version.outputs.tag }}."
+          files: |
+            out/cobalt-arm64.apk
+            out/cobalt-arm.apk

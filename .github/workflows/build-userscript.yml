@@ -1,0 +1,46 @@
+name: Build Custom UserScript
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mods/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install and build mods
+        working-directory: ./mods
+        run: |
+          npm install
+          npm run build
+
+      - name: Locate and verify dist/userScript.js
+        run: |
+          if [ -f mods/dist/userScript.js ] && [ ! -f dist/userScript.js ]; then
+            mkdir -p dist
+            cp mods/dist/userScript.js dist/userScript.js
+          fi
+          test -f dist/userScript.js
+          grep -q "YouTube Shorts are disabled on this device" dist/userScript.js
+
+      - name: Commit built userScript.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/userScript.js
+          git diff --cached --quiet || git commit -m "chore: build custom userScript.js"
+          git push

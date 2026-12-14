@@ -1,4 +1,4 @@
-# Look okay don't use this repo i didn't know TizenTube Cobalt already had sufficient Shorts blocking features so i massively overengineered this one but if you want a true complete block of shorts in every way possible, i guess this repo is for you.
+**Tizentube_ShortsBanned** is a Fork of reisxd's Tizentube Cobalt that uses and Updates it's scripts to Ban shorts from all Aspects of the UI. From the Player to the Feed to your playlists, there is now no longer a **HINT** of Shorts anywhere. Finally, a Youtube TV Player that doesn't have **Doom-Scrolling** as a Core Feature.
 # ▶️ TizenTube
 <p align="center">
     <img width="600px" src=".github/assets/TizenTube Standalone Banner.png">

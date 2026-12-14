@@ -31,6 +31,7 @@ Follow the guide in the [Installation Guide](./docs/README.md).
 - ❗ **SponsorBlock Support**: Automatically skip sponsored segments in videos.
 - ⏭️ **Video Speed Control**: Adjust playback speed to your preference.
 - 🔺 **[DeArrow](https://dearrow.ajay.app/) Support**: Remove clickbait and misleading video titles.
+- 🚫 **No Shorts:** Literally gone. Don't even look for them. I dare you.
 - ➕ **More to come!** Request features via [issues](https://github.com/reisxd/TizenTube/issues/new).
 
 ## 🌐 Community and Support 

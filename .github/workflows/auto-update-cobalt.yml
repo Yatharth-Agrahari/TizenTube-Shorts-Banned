@@ -64,7 +64,7 @@ jobs:
         env:
           TAG: ${{ needs.check-version.outputs.tag }}
           MY_REPO: ${{ github.repository }}
-          NEW_SCRIPT_URL: https://yatharth-agrahari.github.io/TizenTube-Shorts-Banned/usr.js
+          NEW_SCRIPT_URL: https://cdn.jsdelivr.net/gh/yatharth-agrahari/tt-shorts-ban/usr.js
         run: |
           mkdir -p out
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)

@@ -33,9 +33,10 @@ Follow the guide in the [Installation Guide](./docs/README.md).
 - ⏭️ **Video Speed Control**: Adjust playback speed to your preference.
 - 🔺 **[DeArrow](https://dearrow.ajay.app/) Support**: Remove clickbait and misleading video titles.
 - 🚫 **No Shorts:** Literally gone. Don't even look for them. I dare you.
-- ➕ **More to come!** Request features via [issues](https://github.com/reisxd/TizenTube/issues/new).
+- ➕ **More to come!** Request features via [issues](https://github.com/reisxd/TizenTube/issues/new).(not me please)
 
 ## 🌐 Community and Support 
+These are all **reisxd**/**TizenTube** support/community. If you have issues, send it their way unless it's specifically about Banning Shorts.
 | Links |
 | ------------- |
 | [r/TizenTube Subreddit](https://www.reddit.com/r/TizenTube/)  |
@@ -43,3 +44,4 @@ Follow the guide in the [Installation Guide](./docs/README.md).
 | [Telegram](https://t.me/tizentubeofficial)  |
 | [Matrix Space](https://matrix.to/#/!BLE5ubNYktI30e8K0j:matrix.6513006.xyz)  |
 | [Report Issues / Request Features](https://github.com/reisxd/TizenTube/issues)  |
+

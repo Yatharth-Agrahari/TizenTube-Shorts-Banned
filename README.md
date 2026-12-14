@@ -11,7 +11,7 @@ Sry TizenTube Team I hope its fine if i cannibalize your README a bit.
 ** **
 🤖 **Looking for the app?** Guess What you're already here. just go to the release page it's literally **TWO** clicks.
 
-Why would you **need** a button to download the APK when you're already here? no clue. but if you want. 
+Why would you **need** a button to download the APK when you're already here? no clue. but if you want. This button doesn't even Save **ONE** click so, Why?
 <p align="left">
     <a href="https://github.com/Yatharth-Agrahari/tt-shorts-ban/releases/latest">
         <picture>

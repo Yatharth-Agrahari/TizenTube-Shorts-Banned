@@ -4,7 +4,8 @@ ________________________________________________________________________________
 <p align="center">
     <img width="600px" src=".github/assets/TizenTube Standalone Banner.png">
     <br>
-    <sub> TizenTube logo, banner and README by <a href="https://github.com/Zyborg777">@Zyborg777</a> </sub>
+    <sub> TizenTube logo, banner and README Originally by <a href="https://github.com/Zyborg777">@Zyborg777</a> </sub>
+    <sub> Banner and README Edited by <a href="https://github.com/Yatharth-Agrahari">@Yatharth-Agrahari</a> </sub>
 </p>
 
 Sry TizenTube Team I hope its fine if i cannibalize your README a bit.

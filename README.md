@@ -1,6 +1,6 @@
 **Tizentube_ShortsBanned** is a Fork of reisxd's Tizentube that uses and Updates its scripts to Ban shorts from all Aspects of the UI. From the Player to the Feed to your playlists, there is now no longer a **HINT** of Shorts anywhere. Finally, a YouTube TV Player that doesn't have **Doom-Scrolling** as a Core Feature. All Credit goes to **reisxd** for the original scripts/project.
 _____________________________________________________________________________________________________________________________________________________________________________________
-# ▶️ TizenTube
+# ▶️ TizenTube(Shorts-Banned)
 <p align="center">
     <img width="600px" src=".github/assets/TizenTube Standalone Banner.png">
     <br>
